@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bunk Buddy — Attendance Calculator (Level Up)</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --surface: rgba(255, 255, 255, 0.72);
+    --primary: #2563eb;
+    --primary-glow: rgba(37, 99, 235, 0.35);
+    --primary-dark: #1d4ed8;
+    --success: #15803d;
+    --success-bg: rgba(21, 128, 61, 0.1);
+    --danger: #b91c1c;
+    --danger-bg: rgba(185, 28, 28, 0.1);
+    --radius: 20px;
+    --shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.18);
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 45%, #fffbeb 100%);
+    min-height: 100vh;
+    padding: 1.5rem;
+    color: var(--ink);
+    line-height: 1.6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    z-index: -1;
+    filter: blur(80px);
+    opacity: 0.55;
+    animation: float 14s ease-in-out infinite;
+  }
+  body::before { top: -10%; left: -10%; width: 50vw; height: 50vw; background: #bfdbfe; }
+  body::after { bottom: -10%; right: -10%; width: 45vw; height: 45vw; background: #bbf7d0; animation-delay: -6s; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(30px, -40px) scale(1.05); }
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: var(--shadow);
+    animation: cardIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  header { text-align: center; margin-bottom: 1.6rem; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--primary-dark);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 0.45rem;
+    letter-spacing: -0.6px;
+    line-height: 1.15;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    max-width: 380px;
+    margin: 0 auto;
+    font-weight: 500;
+  }
+  .divider { height: 1px; background: var(--border); margin: 1.7rem 0; }
+  .input-group { margin-bottom: 1.15rem; }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--muted);
+    font-size: 1.15rem;
+    pointer-events: none;
+    transition: var(--transition);
+  }
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 0.85rem 1rem 0.85rem 2.85rem;
+    font-size: 1.05rem;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: var(--transition);
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink);
+    font-family: inherit;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]:focus, input[type="text"]:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 5px var(--primary-glow);
+  }
+  input.invalid {
+    border-color: var(--danger) !important;
+    background: var(--danger-bg);
+  }
+  .field-error-msg {
+    color: var(--danger);
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    display: none;
+  }
+  .field-error-msg.show {
+    display: block;
+  }
+  .row-error {
+    color: var(--danger);
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 0.3rem;
+    display: none;
+  }
+  .row-error.show {
+    display: block;
+  }
+  input[type="number"]:focus + .input-icon { color: var(--primary); }
+  button.calculate-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border: none;
+    padding: 1rem;
+    border-radius: 12px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 0.4rem;
+    box-shadow: 0 10px 20px -6px var(--primary-glow);
+    letter-spacing: 0.2px;
+  }
+  button.calculate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -8px var(--primary-glow);
+    filter: brightness(1.05);
+  }
+  button.calculate-btn:active { transform: translateY(0); }
+  button.reset-btn {
+    margin-top: 0.6rem;
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.75rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  button.reset-btn:hover { background: #f8fafc; border-color: var(--muted); color: var(--ink); }
+  .result {
+    margin-top: 1.5rem;
+    padding: 1.35rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--border);
+    display: none;
+    animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .result.show { display: block; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .circle-wrap {
+    position: relative;
+    width: 130px; height: 130px;
+    margin: 0 auto 1rem;
+  }
+  .circle-svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+  .circle-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 10;
+  }
+  .circle-progress {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s ease, stroke 0.3s ease;
+    stroke: var(--success);
+  }
+  .circle-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .circle-value {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .circle-unit {
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    max-width: 90%;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .result-header {
+    text-align: center;
+    margin-bottom: 0.9rem;
+  }
+  .result-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .tag-above { background: var(--success-bg); color: var(--success); border: 1px solid rgba(21,128,61,0.2); }
+  .tag-below { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(185,28,28,0.2); }
+  .result-title { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-bottom: 0.25rem; }
+  .result-sub { color: var(--muted); font-size: 0.85rem; }
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 11px;
+    margin-bottom: 0.7rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    animation: rowIn 0.4s ease both;
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .result-row:nth-child(2) { animation-delay: 0.1s; }
+  .result-row:nth-child(3) { animation-delay: 0.2s; }
+  .icon { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
+  .safe-row { background: var(--success-bg); color: var(--success); border-color: rgba(21,128,61,0.15); }
+  .recover-row { background: var(--danger-bg); color: var(--danger); border-color: rgba(185,28,28,0.15); }
+  .icon-safe { background: rgba(21,128,61,0.15); }
+  .icon-recover { background: rgba(185,28,28,0.15); }
+  .count { color: inherit; }
+  .plural { font-weight: 500; opacity: 0.9; }
+  .error-msg {
+    margin-top: 0.7rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid rgba(185,28,28,0.15);
+    display: none;
+    animation: shake 0.45s ease;
+  }
+  .error-msg.show { display: block; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+  .tips {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: none;
+  }
+  .tips.show { display: block; }
+  .tips b { color: var(--ink); }
+  .footer {
+    text-align: center;
+    margin-top: 1.7rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  @media (max-width: 480px) {
+    body { padding: 1rem; }
+    .card { padding: 1.5rem; }
+    h1 { font-size: 1.7rem; }
+    .circle-wrap { width: 110px; height: 110px; }
+  }
+
+  /* Subjects section */
+  .subjects-section {
+    margin-top: 1rem;
+  }
+  .subjects-section h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.4px;
+  }
+  .subjects-section .section-sub {
+    margin-bottom: 1.2rem;
+    text-align: left;
+    max-width: none;
+  }
+  .subject-container {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+  }
+  .subject-rows {
+    display: flex;
+    flex-direction: column;
+  }
+  .subject-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.85rem 0.9rem;
+    background: #fff;
+    border-radius: 0;
+  }
+  .subject-row-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .subject-row + .subject-row {
+    border-top: 1px solid var(--border);
+  }
+  .subject-fields {
+    flex: 1;
+    display: flex;
+    gap: 0.6rem;
+  }
+  .subject-fields input {
+    flex: 1;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    outline: none;
+  }
+  .subject-fields input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-glow);
+  }
+  button.remove-subject-btn {
+    flex-shrink: 0;
+    background: rgba(185, 28, 28, 0.08);
+    color: var(--danger);
+    border: 1px solid rgba(185, 28, 28, 0.18);
+    padding: 0.62rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  button.remove-subject-btn:hover {
+    background: var(--danger-bg);
+    border-color: rgba(185, 28, 28, 0.3);
+  }
+  .subjects-empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  button#addSubjectBtn {
+    margin-top: 1rem;
+  }
+  button#calculateSubjectsBtn {
+    margin-top: 0.75rem;
+  }
+  .subject-results {
+    margin-top: 1.2rem;
+  }
+  .subject-results.show {
+    display: block;
+  }
+  .subject-result-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.5rem 1rem;
+    padding: 1rem;
+    border-radius: 11px;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    animation: rowIn 0.4s ease both;
+    border: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+  }
+  .subject-result-row .icon {
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 40px;
+    font-size: 1.4rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .subject-result-row .subject-name {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: 700;
+    font-size: 1rem;
+    color: inherit;
+    line-height: 1.3;
+  }
+  .subject-result-row .details {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-right: 80px;
+  }
+  .subject-result-row .detail-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+  }
+  .subject-result-row .detail-line .bullet {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+  .subject-result-row .detail-line .detail-text {
+    flex: 1;
+    line-height: 1.4;
+  }
+  .subject-result-row .subject-percent {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .subject-result-row .subject-percent-label {
+    display: block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+    margin-top: 0.15rem;
+  }
+  .safe-row { background: var(--success-bg); color: var(--success); border-color: rgba(21,128,61,0.15); }
+  .recover-row { background: var(--danger-bg); color: var(--danger); border-color: rgba(185,28,28,0.15); }
+  .icon-safe { background: rgba(21,128,61,0.15); }
+  .icon-recover { background: rgba(185,28,28,0.15); }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <div class="badge">&#x2713; Bunk Buddy</div>
+    <h1>Attendance Calculator</h1>
+    <p class="subtitle">Know exactly where you stand and how many classes you can afford to skip.</p>
+  </header>
+
+  <div class="divider"></div>
+
+  <form id="attendanceForm" novalidate>
+    <div class="input-group">
+      <label for="total">&#x1F4C5; Total classes held</label>
+      <div class="input-wrapper">
+        <span class="input-icon">&#x1F4CA;</span>
+        <input type="number" id="total" min="0" step="1" placeholder="e.g. 50" required>
+      </div>
+      <div id="totalError" class="field-error-msg">Total is required.</div>
+    </div>
+
+    <div class="input-group">
+      <label for="attended">&#x2705; Classes attended</label>
+      <div class="input-wrapper">
+        <span class="input-icon">&#x2714;</span>
+        <input type="number" id="attended" min="0" step="1" placeholder="e.g. 40" required>
+      </div>
+      <div id="attendedError" class="field-error-msg">Attended is required.</div>
+    </div>
+
+    <button type="submit" class="calculate-btn">Calculate Attendance</button>
+    <button type="button" class="reset-btn" id="resetBtn">Clear</button>
+  </form>
+
+  <div id="errorMsg" class="error-msg"></div>
+
+  <div id="result" class="result">
+    <div class="circle-wrap">
+      <svg class="circle-svg" viewBox="0 0 100 100">
+        <circle class="circle-bg" cx="50" cy="50" r="40" />
+        <circle id="circleProgress" class="circle-progress" cx="50" cy="50" r="40" stroke-dasharray="251.327" stroke-dashoffset="251.327" />
+      </svg>
+      <div class="circle-text">
+        <div id="circleValue" class="circle-value">--%</div>
+        <div class="circle-unit">attendance</div>
+      </div>
+    </div>
+
+    <div class="result-header">
+      <div id="resultTag" class="result-tag"></div>
+      <div id="resultTitle" class="result-title">--</div>
+      <div id="resultSub" class="result-sub">--</div>
+    </div>
+
+    <div id="safeRow" class="result-row safe-row" style="display:none;">
+      <span class="icon icon-safe">&#x1F6E0;&#xFE0F;</span>
+      <span>You can safely bunk <strong class="count" id="safeCount">0</strong> more class<span class="plural" id="safePlural">es</span> and still stay above 75%.</span>
+    </div>
+
+    <div id="recoverRow" class="result-row recover-row" style="display:none;">
+      <span class="icon icon-recover">&#x1F4AA;</span>
+      <span>Attend <strong class="count" id="recoverCount">0</strong> more class<span class="plural" id="recoverPlural">es</span> in a row to reach 75%.</span>
+    </div>
+  </div>
+
+  <div id="tips" class="tips">
+    <p>The 75% rule: keep your attendance at or above 75% of total classes held. When you're below it, every skipped class makes recovery harder.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <section class="subjects-section">
+    <h2>Multiple subjects</h2>
+    <p class="section-sub">Add each subject and see where you stand in every one.</p>
+
+    <div class="subject-container">
+      <div id="subjectRows" class="subject-rows"></div>
+      <p id="subjectsEmpty" class="subjects-empty">No subjects added yet.</p>
+    </div>
+
+    <button type="button" id="addSubjectBtn" class="reset-btn">+ Add subject</button>
+    <button type="button" id="calculateSubjectsBtn" class="calculate-btn">Calculate Subject Attendance</button>
+
+    <div id="subjectError" class="error-msg"></div>
+    <div id="subjectResults" class="subject-results"></div>
+  </section>
+
+  <div class="footer">Bunk Buddy &#x2022; The 75% rule, done right</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+
+  var CIRCUMFERENCE = 251.327;
+
+  // DOM elements
+  var form = document.getElementById('attendanceForm');
+  var totalInput = document.getElementById('total');
+  var totalError = document.getElementById('totalError');
+  var attendedInput = document.getElementById('attended');
+  var attendedError = document.getElementById('attendedError');
+  var resetBtn = document.getElementById('resetBtn');
+  var result = document.getElementById('result');
+  var errorMsg = document.getElementById('errorMsg');
+  var tips = document.getElementById('tips');
+  var circleProgress = document.getElementById('circleProgress');
+  var circleValue = document.getElementById('circleValue');
+  var resultTag = document.getElementById('resultTag');
+  var resultTitle = document.getElementById('resultTitle');
+  var resultSub = document.getElementById('resultSub');
+  var safeRow = document.getElementById('safeRow');
+  var recoverRow = document.getElementById('recoverRow');
+  var safeCount = document.getElementById('safeCount');
+  var safePlural = document.getElementById('safePlural');
+  var recoverCount = document.getElementById('recoverCount');
+  var recoverPlural = document.getElementById('recoverPlural');
+
+  var subjectRows = document.getElementById('subjectRows');
+  var subjectsEmpty = document.getElementById('subjectsEmpty');
+  var addSubjectBtn = document.getElementById('addSubjectBtn');
+  var calculateSubjectsBtn = document.getElementById('calculateSubjectsBtn');
+  var subjectError = document.getElementById('subjectError');
+  var subjectResults = document.getElementById('subjectResults');
+
+  function pluralWord(n) {
+    return n === 1 ? '' : 'es';
+  }
+
+  function showError(message, rowEl) {
+    if (rowEl) {
+      var errorDivs = rowEl.querySelectorAll('.row-error');
+      errorDivs.forEach(function(div) {
+        div.textContent = message;
+        div.classList.add('show');
+      });
+      var invalidInputs = rowEl.querySelectorAll('input.invalid');
+      invalidInputs.forEach(function(inp) {
+        inp.classList.add('invalid');
+      });
+      errorMsg.classList.remove('show');
+      subjectError.classList.remove('show');
+      subjectResults.classList.remove('show');
+      return;
+    }
+    errorMsg.textContent = message;
+    errorMsg.classList.add('show');
+    subjectError.classList.remove('show');
+    subjectResults.classList.remove('show');
+  }
+
+  function clearError() {
+    errorMsg.classList.remove('show');
+    totalError.classList.remove('show');
+    attendedError.classList.remove('show');
+    totalInput.classList.remove('invalid');
+    attendedInput.classList.remove('invalid');
+    clearSubjectErrors();
+  }
+
+  function clearSubjectErrors() {
+    var rowErrors = subjectRows.querySelectorAll('.row-error');
+    for (var i = 0; i < rowErrors.length; i++) {
+      rowErrors[i].textContent = '';
+      rowErrors[i].classList.remove('show');
+    }
+    var invalidInputs = subjectRows.querySelectorAll('.invalid');
+    for (var j = 0; j < invalidInputs.length; j++) {
+      invalidInputs[j].classList.remove('invalid');
+    }
+  }
+
+  function setProgress(percent) {
+    var offset = CIRCUMFERENCE - (percent / 100) * CIRCUMFERENCE;
+    circleProgress.style.strokeDashoffset = Math.max(0, offset);
+    circleValue.textContent = percent.toFixed(0) + '%';
+    circleProgress.style.stroke = percent >= 75 ? 'var(--success)' : 'var(--danger)';
+  }
+
+  // Single subject calculation
+  function renderResult(percentage, safeBunk, recoveryNeeded) {
+    clearError();
+    circleValue.textContent = percentage.toFixed(0) + '%';
+    setProgress(percentage);
+    result.classList.add('show');
+    tips.classList.add('show');
+
+    if (percentage >= 75) {
+      resultTag.textContent = 'SAFE ZONE';
+      resultTag.className = 'result-tag tag-above';
+      resultTitle.textContent = 'You’re above 75%';
+      resultSub.textContent = percentage.toFixed(1) + '% attendance — you have some room to breathe.';
+      safeCount.textContent = safeBunk;
+      safePlural.textContent = pluralWord(safeBunk);
+      safeRow.style.display = 'flex';
+      recoverRow.style.display = 'none';
+    } else {
+      resultTag.textContent = 'RECOVERY ZONE';
+      resultTag.className = 'result-tag tag-below';
+      resultTitle.textContent = 'Below 75%';
+      resultSub.textContent = percentage.toFixed(1) + '% attendance — you need to catch up.';
+      recoverCount.textContent = recoveryNeeded;
+      recoverPlural.textContent = pluralWord(recoveryNeeded);
+      safeRow.style.display = 'none';
+      recoverRow.style.display = 'flex';
+    }
+  }
+
+  function resetSingle() {
+    totalInput.value = '';
+    attendedInput.value = '';
+    clearError();
+    result.classList.remove('show');
+    tips.classList.remove('show');
+    setProgress(0);
+    circleValue.textContent = '--%';
+    safeRow.style.display = 'none';
+    recoverRow.style.display = 'none';
+    totalInput.focus();
+  }
+
+  // FIX: form submit with e.preventDefault() properly placed at the start
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearError();
+    result.classList.remove('show');
+    tips.classList.remove('show');
+    safeRow.style.display = 'none';
+    recoverRow.style.display = 'none';
+
+    var totalRaw = totalInput.value.trim();
+    var attendedRaw = attendedInput.value.trim();
+
+    if (!totalRaw && !attendedRaw) {
+      totalInput.classList.add('invalid');
+      attendedInput.classList.add('invalid');
+      totalError.classList.add('show');
+      attendedError.classList.add('show');
+      return;
+    }
+
+    if (!totalRaw) {
+      totalInput.classList.add('invalid');
+      totalError.classList.add('show');
+      return;
+    }
+
+    if (!attendedRaw) {
+      attendedInput.classList.add('invalid');
+      attendedError.classList.add('show');
+      return;
+    }
+
+    var total = Number(totalRaw);
+    var attended = Number(attendedRaw);
+
+    if (!Number.isInteger(total) || !Number.isInteger(attended)) {
+      showError('Please enter whole numbers only.');
+      return;
+    }
+    if (total <= 0) {
+      showError('Total classes must be greater than 0.');
+      return;
+    }
+    if (attended > total) {
+      showError('Attended classes cannot be more than total classes.');
+      return;
+    }
+
+    var percentage = (attended / total) * 100;
+    var threshold = Math.ceil(0.75 * total);
+    var safeBunk = Math.max(0, attended - threshold);
+    var recoveryNeeded = Math.max(0, threshold - attended);
+
+    renderResult(percentage, safeBunk, recoveryNeeded);
+  });
+
+  resetBtn.addEventListener('click', function () {
+    totalInput.value = '';
+    attendedInput.value = '';
+    totalInput.classList.remove('invalid');
+    attendedInput.classList.remove('invalid');
+    totalError.classList.remove('show');
+    attendedError.classList.remove('show');
+    errorMsg.classList.remove('show');
+    subjectResults.innerHTML = '';
+    subjectResults.classList.remove('show');
+    subjectError.classList.remove('show');
+    subjectRows.innerHTML = '';
+    refreshEmptyState();
+    result.classList.remove('show');
+    tips.classList.remove('show');
+    safeRow.style.display = 'none';
+    recoverRow.style.display = 'none';
+    setProgress(0);
+    circleValue.textContent = '--%';
+    totalInput.focus();
+  });
+
+  // Add subject row
+  function makeSubjectRow() {
+    var row = document.createElement('div');
+    row.className = 'subject-row';
+
+    var fields = document.createElement('div');
+    fields.className = 'subject-fields';
+
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'subject-name';
+    nameInput.placeholder = 'Subject';
+    nameInput.setAttribute('aria-label', 'Subject name');
+
+    var nameErrorDiv = document.createElement('div');
+    nameErrorDiv.className = 'row-error';
+    nameErrorDiv.textContent = 'Subject name is required.';
+
+    var totalField = document.createElement('input');
+    totalField.type = 'number';
+    totalField.className = 'subject-total';
+    totalField.min = '0';
+    totalField.step = '1';
+    totalField.placeholder = 'Total';
+    totalField.setAttribute('aria-label', 'Total classes held');
+
+    var totalErrorDiv = document.createElement('div');
+    totalErrorDiv.className = 'row-error';
+    totalErrorDiv.textContent = 'Total is required.';
+
+    var attendedField = document.createElement('input');
+    attendedField.type = 'number';
+    attendedField.className = 'subject-attended';
+    attendedField.min = '0';
+    attendedField.step = '1';
+    attendedField.placeholder = 'Attended';
+    attendedField.setAttribute('aria-label', 'Classes attended');
+
+    var attendedErrorDiv = document.createElement('div');
+    attendedErrorDiv.className = 'row-error';
+    attendedErrorDiv.textContent = 'Attended is required.';
+
+    fields.appendChild(nameInput);
+    fields.appendChild(nameErrorDiv);
+    fields.appendChild(totalField);
+    fields.appendChild(totalErrorDiv);
+    fields.appendChild(attendedField);
+    fields.appendChild(attendedErrorDiv);
+
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-subject-btn';
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', function () {
+      row.remove();
+      refreshEmptyState();
+    });
+
+    var actionsWrapper = document.createElement('div');
+    actionsWrapper.className = 'subject-row-actions';
+    actionsWrapper.appendChild(fields);
+    actionsWrapper.appendChild(removeBtn);
+
+    var validationErrorDiv = document.createElement('div');
+    validationErrorDiv.className = 'row-error validation-error';
+    validationErrorDiv.textContent = '';
+
+    row.appendChild(actionsWrapper);
+    row.appendChild(validationErrorDiv);
+
+    row.focusFirst = function () { nameInput.focus(); };
+
+    return row;
+  }
+
+  addSubjectBtn.addEventListener('click', function () {
+    var row = makeSubjectRow();
+    subjectRows.appendChild(row);
+    refreshEmptyState();
+    row.focusFirst();
+  });
+
+  function readSubjects() {
+    var rows = subjectRows.querySelectorAll('.subject-row');
+    var subjects = [];
+    var hasError = false;
+
+    clearSubjectErrors();
+
+    if (rows.length === 0) {
+      showError('Add at least one subject first.');
+      return null;
+    }
+
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var nameInput = row.querySelector('.subject-name');
+      var name = nameInput.value.trim() || 'Subject ' + (i + 1);
+      var totalInput = row.querySelector('.subject-total');
+      var totalRaw = totalInput.value.trim();
+      var attendedInput = row.querySelector('.subject-attended');
+      var attendedRaw = attendedInput.value.trim();
+
+      var errorDivs = row.querySelectorAll('.row-error');
+      var nameErrorDiv = errorDivs[0];
+      var totalErrorDiv = errorDivs[1];
+      var attendedErrorDiv = errorDivs[2];
+
+      if (nameInput.value.trim() === '') {
+        nameInput.classList.add('invalid');
+        nameErrorDiv.classList.add('show');
+        hasError = true;
+      }
+
+      if (totalRaw === '' && attendedRaw === '') {
+        totalInput.classList.add('invalid');
+        attendedInput.classList.add('invalid');
+        totalErrorDiv.classList.add('show');
+        attendedErrorDiv.classList.add('show');
+        hasError = true;
+        continue;
+      }
+
+      if (totalRaw === '') {
+        totalInput.classList.add('invalid');
+        totalErrorDiv.classList.add('show');
+        hasError = true;
+      }
+
+      if (attendedRaw === '') {
+        attendedInput.classList.add('invalid');
+        attendedErrorDiv.classList.add('show');
+        hasError = true;
+      }
+
+      if (hasError) continue;
+
+      var total = Number(totalRaw);
+      var attended = Number(attendedRaw);
+
+      if (!Number.isInteger(total) || !Number.isInteger(attended)) {
+        showError('Whole numbers only.', row);
+        hasError = true;
+        continue;
+      }
+      if (total <= 0) {
+        showError('Total must be greater than 0.', row);
+        hasError = true;
+        continue;
+      }
+      if (attended > total) {
+        var validationErrorDiv = row.querySelector('.validation-error');
+        validationErrorDiv.textContent = 'Attended cannot exceed total.';
+        validationErrorDiv.classList.add('show');
+        hasError = true;
+        continue;
+      }
+
+      subjects.push({ name: name, total: total, attended: attended });
+    }
+
+    return hasError ? null : subjects;
+  }
+
+  function renderSubjectResults(subjects) {
+    subjectResults.innerHTML = '';
+    subjectResults.classList.add('show');
+    subjectError.classList.remove('show');
+
+    subjects.forEach(function (subject) {
+      var percentage = (subject.attended / subject.total) * 100;
+      var threshold = Math.ceil(0.75 * subject.total);
+      var isSafe = percentage >= 75;
+      var safeBunk = Math.max(0, subject.attended - threshold);
+      var recoveryNeeded = Math.max(0, threshold - subject.attended);
+
+      var row = document.createElement('div');
+      row.className = 'subject-result-row ' + (isSafe ? 'safe-row' : 'recover-row');
+
+      var icon = document.createElement('span');
+      icon.className = 'icon ' + (isSafe ? 'icon-safe' : 'icon-recover');
+      icon.textContent = isSafe ? '🛠️' : '💪';
+
+      var nameEl = document.createElement('span');
+      nameEl.className = 'subject-name';
+      nameEl.textContent = subject.name;
+
+      var details = document.createElement('div');
+      details.className = 'details';
+
+      // First detail line: attended/total classes
+      var metaLine = document.createElement('div');
+      metaLine.className = 'detail-line';
+      var metaBullet = document.createElement('span');
+      metaBullet.className = 'bullet';
+      metaBullet.textContent = '●';
+      var metaText = document.createElement('span');
+      metaText.className = 'detail-text subject-meta';
+      metaText.textContent = subject.attended + ' / ' + subject.total + ' classes';
+      metaLine.appendChild(metaBullet);
+      metaLine.appendChild(metaText);
+
+      // Second detail line: verdict
+      var verdictLine = document.createElement('div');
+      verdictLine.className = 'detail-line';
+      var verdictBullet = document.createElement('span');
+      verdictBullet.className = 'bullet';
+      verdictBullet.textContent = '●';
+      var verdictText = document.createElement('span');
+      verdictText.className = 'detail-text subject-verdict';
+      verdictText.textContent = isSafe
+        ? 'Can bunk ' + safeBunk + ' more class' + pluralWord(safeBunk)
+        : 'Attend ' + recoveryNeeded + ' more class' + pluralWord(recoveryNeeded) + ' in a row';
+      verdictLine.appendChild(verdictBullet);
+      verdictLine.appendChild(verdictText);
+
+      details.appendChild(metaLine);
+      details.appendChild(verdictLine);
+
+      // Percentage on the right with "Attendance" label
+      var percentEl = document.createElement('div');
+      percentEl.className = 'subject-percent';
+      percentEl.innerHTML = percentage.toFixed(0) + '%<span class="subject-percent-label">Attendance</span>';
+
+      row.appendChild(icon);
+      row.appendChild(nameEl);
+      row.appendChild(details);
+      row.appendChild(percentEl);
+      subjectResults.appendChild(row);
+    });
+  }
+
+  calculateSubjectsBtn.addEventListener('click', function () {
+    var subjects = readSubjects();
+    if (!subjects) return;
+    renderSubjectResults(subjects);
+  });
+
+  function refreshEmptyState() {
+    subjectsEmpty.style.display = subjectRows.children.length === 0 ? 'block' : 'none';
+  }
+
+  refreshEmptyState();
+
+  // Initialize focus on first subject input when row added
+  document.addEventListener('DOMNodeInserted', function(e) {
+    if (e.target && e.target.classList && e.target.classList.contains('subject-name')) {
+      e.target.focus();
+    }
+  }, false);
+});
+</script>

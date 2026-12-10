@@ -21,13 +21,13 @@
    cd AscentLabs_BunkBuddy
    ```
 
-2. Open `index_levelup.html` directly in any web browser.
+2. Open `index.html` directly in any web browser.
 
 3. Alternatively, launch a local web server:
    ```bash
    npx http-server -p 3001
    ```
-   Navigate to `http://localhost:3001/index_levelup.html`.
+   Navigate to `http://localhost:3001/index.html`.
 
 ---
 

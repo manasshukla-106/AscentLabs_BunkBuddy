@@ -33,10 +33,12 @@
 
 ## 📊 Sample Output
 
-### Single Subject Result
-- **Input**: Total: 50 | Attended: 40
-- **Output**: 80% Attendance — **SAFE ZONE** — *Can safely bunk 2 more classes.*
+### Attendance Result
+<img width="715" height="697" alt="Screenshot 2026-12-10 141958" src="https://github.com/user-attachments/assets/4a39350a-b7c3-4ba4-bacc-250120f4181e" />
+<img width="696" height="632" alt="Screenshot 2026-12-10 142010" src="https://github.com/user-attachments/assets/a3ee0431-10a7-42b7-a21d-ca2c0badf832" />
 
 ### Multiple Subjects Card View
-- **Maths** (18 / 30 classes): `60% Attendance` — ● Attend 5 more classes in a row
-- **PHY** (13 / 25 classes): `52% Attendance` — ● Attend 6 more classes in a row
+<img width="685" height="606" alt="Screenshot 2026-12-10 142125" src="https://github.com/user-attachments/assets/7dd5a83e-42d2-474c-851e-42d7c764692c" />
+<img width="696" height="556" alt="Screenshot 2026-12-10 142136" src="https://github.com/user-attachments/assets/117507f9-b608-44ae-b3f3-baffec167e41" />
+
+

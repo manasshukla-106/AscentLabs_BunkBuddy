@@ -33,12 +33,10 @@
 
 ## 📊 Sample Output
 
-### Attendance Result
-<img width="715" height="697" alt="Screenshot 2026-12-10 141958" src="https://github.com/user-attachments/assets/4a39350a-b7c3-4ba4-bacc-250120f4181e" />
-<img width="696" height="632" alt="Screenshot 2026-12-10 142010" src="https://github.com/user-attachments/assets/a3ee0431-10a7-42b7-a21d-ca2c0badf832" />
+<img width="877" height="728" alt="Screenshot 2026-12-17 130742" src="https://github.com/user-attachments/assets/9b1095f2-ee53-4858-9f15-0ea2158a5d48" />
+<img width="852" height="628" alt="Screenshot 2026-12-17 130758" src="https://github.com/user-attachments/assets/a2a0708f-82f9-4fdf-91d3-ed0701d50b7f" />
+<img width="868" height="857" alt="Screenshot 2026-12-17 130844" src="https://github.com/user-attachments/assets/db5b49c8-bfe4-4101-bb93-fd221cdc2490" />
 
-### Multiple Subjects Card View
-<img width="685" height="606" alt="Screenshot 2026-12-10 142125" src="https://github.com/user-attachments/assets/7dd5a83e-42d2-474c-851e-42d7c764692c" />
-<img width="696" height="556" alt="Screenshot 2026-12-10 142136" src="https://github.com/user-attachments/assets/117507f9-b608-44ae-b3f3-baffec167e41" />
+## License
 
-
+MIT License – feel free to fork, modify, and share!

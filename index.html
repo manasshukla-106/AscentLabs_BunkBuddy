@@ -808,8 +808,8 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    var result = calcAttendance(attended, total);
-    renderResult(result.percentage, result.safeBunk, result.recoveryNeeded);
+    var calc = calcAttendance(attended, total);
+    renderResult(calc.percentage, calc.safeBunk, calc.recoveryNeeded);
   });
 
   resetBtn.addEventListener('click', function () {

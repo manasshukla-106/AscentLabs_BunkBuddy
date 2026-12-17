@@ -653,6 +653,17 @@ document.addEventListener('DOMContentLoaded', function () {
     return n === 1 ? '' : 'es';
   }
 
+  // Shared calculation logic for both single and multiple subject calculators.
+  // Returns percentage, safety status, safe bunks (how many more can be bunked),
+  // and recovery needed (how many more must be attended).
+  function calcAttendance(attended, total) {
+    var percentage = (attended / total) * 100;
+    var isSafe = percentage >= 75;
+    var safeBunk = isSafe ? Math.max(0, Math.floor((4 * attended - 3 * total) / 3)) : 0;
+    var recoveryNeeded = isSafe ? 0 : Math.max(0, 3 * total - 4 * attended);
+    return { percentage: percentage, isSafe: isSafe, safeBunk: safeBunk, recoveryNeeded: recoveryNeeded };
+  }
+
   function showError(message, rowEl) {
     if (rowEl) {
       var errorDivs = rowEl.querySelectorAll('.row-error');
@@ -788,17 +799,17 @@ document.addEventListener('DOMContentLoaded', function () {
       showError('Total classes must be greater than 0.');
       return;
     }
+    if (attended < 0) {
+      showError('Attended classes cannot be negative.');
+      return;
+    }
     if (attended > total) {
       showError('Attended classes cannot be more than total classes.');
       return;
     }
 
-    var percentage = (attended / total) * 100;
-    var threshold = Math.ceil(0.75 * total);
-    var safeBunk = Math.max(0, attended - threshold);
-    var recoveryNeeded = Math.max(0, threshold - attended);
-
-    renderResult(percentage, safeBunk, recoveryNeeded);
+    var result = calcAttendance(attended, total);
+    renderResult(result.percentage, result.safeBunk, result.recoveryNeeded);
   });
 
   resetBtn.addEventListener('click', function () {
@@ -973,6 +984,11 @@ document.addEventListener('DOMContentLoaded', function () {
         hasError = true;
         continue;
       }
+      if (attended < 0) {
+        showError('Attended classes cannot be negative.', row);
+        hasError = true;
+        continue;
+      }
       if (attended > total) {
         var validationErrorDiv = row.querySelector('.validation-error');
         validationErrorDiv.textContent = 'Attended cannot exceed total.';
@@ -993,11 +1009,11 @@ document.addEventListener('DOMContentLoaded', function () {
     subjectError.classList.remove('show');
 
     subjects.forEach(function (subject) {
-      var percentage = (subject.attended / subject.total) * 100;
-      var threshold = Math.ceil(0.75 * subject.total);
-      var isSafe = percentage >= 75;
-      var safeBunk = Math.max(0, subject.attended - threshold);
-      var recoveryNeeded = Math.max(0, threshold - subject.attended);
+      var result = calcAttendance(subject.attended, subject.total);
+      var percentage = result.percentage;
+      var isSafe = result.isSafe;
+      var safeBunk = result.safeBunk;
+      var recoveryNeeded = result.recoveryNeeded;
 
       var row = document.createElement('div');
       row.className = 'subject-result-row ' + (isSafe ? 'safe-row' : 'recover-row');
